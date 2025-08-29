@@ -10,9 +10,38 @@ Run the following command in your project directory:
 npm install next-auth
 ```
 
-## 2. Add SessionProvider to the Main Layout
+## 2. Add SessionProvider to the Main Layout (App Router)
 
-Wrap your app with the session provider to enable authentication context across all pages. In `app/layout.tsx`, add:
+**Important:** In Next.js App Router, you cannot use React Context providers (like `SessionProvider` from `next-auth/react`) directly in server components such as `app/layout.tsx`. If you do, you will get a runtime error:
+
+```
+React Context is unavailable in Server Components
+```
+
+### Why does this happen?
+
+App Router layouts and most components are server components by default. React Context providers must be used in client components.
+
+### Solution: Use a Client Wrapper
+
+Create a wrapper component (e.g., `SessionProviderWrapper`) in your `context` folder and mark it as a client component using `'use client'`. This wrapper should use `SessionProvider` inside it.
+
+**Example:**
+
+`context/SessionProviderWrapper.tsx`
+
+```tsx
+"use client";
+import { SessionProvider } from "next-auth/react";
+
+export default function SessionProviderWrapper({ children }) {
+  return <SessionProvider>{children}</SessionProvider>;
+}
+```
+
+Then, use this wrapper in your main layout:
+
+`app/layout.tsx`
 
 ```tsx
 import SessionProviderWrapper from "@/context/SessionProviderWrapper";
@@ -27,6 +56,8 @@ export default function RootLayout({ children }) {
   );
 }
 ```
+
+This ensures the session context is available to your client components without causing server-side errors.
 
 ## 3. Create the NextAuth API Route
 
