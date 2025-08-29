@@ -29,6 +29,33 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+---
+
+## Branch Navigation & Features
+
+This repository contains multiple branches, each demonstrating a specific Next.js feature or configuration. You can switch between branches to explore different setups and implementations.
+
+### How to Move Between Branches
+
+1. List all branches:
+   ```sh
+   git branch -a
+   ```
+2. Switch to a branch:
+   ```sh
+   git checkout <branch-name>
+   ```
+
+### Branches Overview
+
+- **01-next-auth-config**: Shows how to add and configure the NextAuth library in a Next.js app for authentication.
+- **02-group-router** (planned): Will demonstrate how to implement group routing in Next.js.
+- More branches may be added for other features (e.g., advanced routing, API integrations, etc.).
+
+Each branch contains its own README section or comments to guide you through the implementation.
+
+Feel free to explore and switch between branches to learn different Next.js techniques!
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
