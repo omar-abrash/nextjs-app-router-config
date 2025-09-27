@@ -1,101 +1,54 @@
-# Next.js App Router Config – NextAuth Integration Guide
+# Protecting Routes with Middleware (App Router)
 
-This branch demonstrates how to add authentication to your Next.js app using the NextAuth library.
+This project demonstrates how to protect URLs in a Next.js App Router application using the built-in `middleware.ts` file, instead of a context wrapper.
 
-## 1. Install NextAuth
+## Why Use Middleware?
 
-Run the following command in your project directory:
+Middleware in Next.js runs before a request is completed, allowing you to check authentication and redirect users as needed. This approach is more efficient and secure for route protection compared to client-side context wrappers, as it prevents unauthorized access at the edge/server level.
 
-```bash
-npm install next-auth
-```
+## How It Works
 
-## 2. Add SessionProvider to the Main Layout (App Router)
+1. **Define Protected Routes:**
 
-**Important:** In Next.js App Router, you cannot use React Context providers (like `SessionProvider` from `next-auth/react`) directly in server components such as `app/layout.tsx`. If you do, you will get a runtime error:
+- In `middleware.ts`, specify which paths should be protected (e.g., `/profile`).
 
-```
-React Context is unavailable in Server Components
-```
+2. **Check Authentication:**
 
-### Why does this happen?
+- The middleware checks for a valid session, token, or cookie.
 
-App Router layouts and most components are server components by default. React Context providers must be used in client components.
+3. **Redirect if Unauthenticated:**
 
-### Solution: Use a Client Wrapper
+- If the user is not authenticated, the middleware redirects them to `/signin` or another public page.
 
-Create a wrapper component (e.g., `SessionProviderWrapper`) in your `context` folder and mark it as a client component using `'use client'`. This wrapper should use `SessionProvider` inside it.
-
-**Example:**
-
-`context/SessionProviderWrapper.tsx`
-
-```tsx
-"use client";
-import { SessionProvider } from "next-auth/react";
-
-export default function SessionProviderWrapper({ children }) {
-  return <SessionProvider>{children}</SessionProvider>;
-}
-```
-
-Then, use this wrapper in your main layout:
-
-`app/layout.tsx`
-
-```tsx
-import SessionProviderWrapper from "@/context/SessionProviderWrapper";
-
-export default function RootLayout({ children }) {
-  return (
-    <html lang="en">
-      <body>
-        <SessionProviderWrapper>{children}</SessionProviderWrapper>
-      </body>
-    </html>
-  );
-}
-```
-
-This ensures the session context is available to your client components without causing server-side errors.
-
-## 3. Create the NextAuth API Route
-
-Create the file `app/api/auth/[...nextauth]/route.ts` and add the following code:
+## Example
 
 ```ts
-import NextAuth from "next-auth";
+// middleware.ts (simplified example)
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
-const authOptions = {
-  providers: [
-    // Add your authentication providers here
-  ],
-};
+export function middleware(request: NextRequest) {
+  const isAuthenticated = /* your logic to check auth, e.g.,token, cookie or header */;
+  const protectedPaths = ['/profile'];
+  const { pathname } = request.nextUrl;
 
-const handler = NextAuth(authOptions);
-
-export { handler as GET, handler as POST };
+  if (protectedPaths.some((path) => pathname.startsWith(path)) && !isAuthenticated) {
+   return NextResponse.redirect(new URL('/signin', request.url));
+  }
+  return NextResponse.next();
+}
 ```
 
-## 4. Run the Development Server
+## Benefits
 
-```bash
-npm run dev
-```
+- **Centralized Protection:** All route protection logic is in one place.
+- **Edge Security:** Prevents unauthorized access before rendering any page.
+- **No Client-Side Flicker:** Users are redirected before any protected content loads.
 
-Open [http://localhost:3000](http://localhost:3000) to see your app.
+## When to Use Context Wrappers?
+
+Context wrappers are still useful for sharing session data or user info across components, but for actual route protection, prefer middleware in the App Router.
 
 ---
 
-## Branch Navigation
-
-To switch between branches:
-
-```bash
-git branch -a
-git checkout <branch-name>
-```
-
----
-
-For more details, see the NextAuth documentation: https://next-auth.js.org/
+For more details, see the official [Next.js Middleware documentation](https://nextjs.org/docs/app/building-your-application/routing/middleware).
